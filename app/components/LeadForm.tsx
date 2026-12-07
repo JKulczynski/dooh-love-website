@@ -52,7 +52,11 @@ export default function LeadForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "lead", ...form }),
       });
-      if (res.ok) setSent(true);
+      if (res.ok) {
+        const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+        (w.dataLayer = w.dataLayer || []).push({ event: "generate_lead", form_name: "wycena" });
+        setSent(true);
+      }
       else setFailed(true);
     } catch {
       setFailed(true);

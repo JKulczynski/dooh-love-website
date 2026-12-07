@@ -13,13 +13,34 @@ export default function CookieConsent() {
     }
   }, []);
 
+  function updateConsent(state: "granted" | "denied") {
+    const w = window as unknown as { dataLayer?: unknown[] };
+    w.dataLayer = w.dataLayer || [];
+    const dl = w.dataLayer;
+    // gtag wymaga obiektu arguments, nie zwyklej tablicy
+    function gtag(...args: unknown[]) {
+      void args;
+      // eslint-disable-next-line prefer-rest-params
+      dl.push(arguments);
+    }
+    gtag("consent", "update", {
+      ad_storage: state,
+      ad_user_data: state,
+      ad_personalization: state,
+      analytics_storage: state,
+    });
+    w.dataLayer.push({ event: "consent_update", consent_state: state });
+  }
+
   function accept() {
     localStorage.setItem(STORAGE_KEY, "accepted");
+    updateConsent("granted");
     setVisible(false);
   }
 
   function reject() {
     localStorage.setItem(STORAGE_KEY, "rejected");
+    updateConsent("denied");
     setVisible(false);
   }
 
